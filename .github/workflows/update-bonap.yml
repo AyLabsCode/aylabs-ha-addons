@@ -17,29 +17,48 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Get latest Bonap release
+      - name: Get Bonap version
         id: bonap
         env:
           GH_TOKEN: ${{ github.token }}
+          # Version envoyée par la release Bonap : évite de relire releases/latest,
+          # que GitHub n'a pas toujours encore mis à jour au moment du dispatch.
+          PAYLOAD_VERSION: ${{ github.event.client_payload.version }}
         run: |
-          RELEASE=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/AymericLeFeyer/bonap/releases/latest)
-          LATEST=$(echo "$RELEASE" | jq -r '.tag_name')
+          if [ -n "$PAYLOAD_VERSION" ]; then
+            LATEST="$PAYLOAD_VERSION"
+            echo "Version reçue du dispatch : $LATEST"
+          else
+            RELEASE=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/AymericLeFeyer/bonap/releases/latest)
+            LATEST=$(echo "$RELEASE" | jq -r '.tag_name')
+            echo "Version lue sur releases/latest : $LATEST"
+          fi
           LATEST="${LATEST#v}"
           if ! [[ "$LATEST" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
-            echo "Version Bonap invalide reçue de l'API GitHub : '$LATEST', abandon."
+            echo "Version Bonap invalide : '$LATEST', abandon."
             exit 1
           fi
           echo "version=$LATEST" >> $GITHUB_OUTPUT
 
       - name: Get current version
         id: current
+        env:
+          NEXT: ${{ steps.bonap.outputs.version }}
         run: |
           CURRENT=$(grep '^version:' bonap/config.yaml | tr -d '"' | awk '{print $2}')
           echo "version=$CURRENT" >> $GITHUB_OUTPUT
+          # Ne jamais redescendre de version (ex. cron qui lit un releases/latest en retard).
+          HIGHEST=$(printf '%s\n%s\n' "$CURRENT" "$NEXT" | sort -V | tail -1)
+          if [ "$NEXT" != "$CURRENT" ] && [ "$HIGHEST" = "$NEXT" ]; then
+            echo "update=true" >> $GITHUB_OUTPUT
+          else
+            echo "Pas de mise à jour ($CURRENT -> $NEXT)."
+            echo "update=false" >> $GITHUB_OUTPUT
+          fi
 
       - name: Generate changelog from commits
         id: changelog
-        if: steps.bonap.outputs.version != steps.current.outputs.version
+        if: steps.current.outputs.update == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -79,7 +98,7 @@ jobs:
           echo "EOF" >> $GITHUB_OUTPUT
 
       - name: Update config.yaml and CHANGELOG.md if new version
-        if: steps.bonap.outputs.version != steps.current.outputs.version
+        if: steps.current.outputs.update == 'true'
         env:
           CHANGELOG_BODY: ${{ steps.changelog.outputs.body }}
         run: |
@@ -91,7 +110,7 @@ jobs:
           mv /tmp/changelog.md "$CHANGELOG"
 
       - name: Commit and push
-        if: steps.bonap.outputs.version != steps.current.outputs.version
+        if: steps.current.outputs.update == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
