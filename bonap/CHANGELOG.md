@@ -1,3 +1,10 @@
+## 1.6.9
+
+### Corrections
+
+- ne pas mettre index.html en cache
+
+
 ## 1.6.8
 
 ### Nouveautés
