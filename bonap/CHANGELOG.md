@@ -1,3 +1,14 @@
+## 1.6.8
+
+### Nouveautés
+
+- batch cooking — stock frigo/congélateur et planning (#206)
+
+### Corrections
+
+- reconnaître le préfixe /api/ingress/<panneau> de hass_ingress
+
+
 ## 1.6.7
 
 ### Nouveautés
