@@ -1,3 +1,14 @@
+## 1.7.0
+
+### Nouveautés
+
+- CIQUAL 2025, ajustement des calories en %, tri par calories, complétion IA des recettes
+
+### Corrections
+
+- thème modifiable malgré VITE_THEME, import des vidéos Instagram/Facebook par Mealie
+
+
 ## 1.6.9
 
 ### Corrections
