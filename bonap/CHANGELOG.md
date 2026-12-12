@@ -1,3 +1,10 @@
+## 1.8.0
+
+### Nouveautés
+
+- taille de portion mangée par repas, planning mobile allégé
+
+
 ## 1.7.0
 
 ### Nouveautés
