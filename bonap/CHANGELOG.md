@@ -1,3 +1,11 @@
+## 1.8.1
+
+### Nouveautés
+
+- calories, créneaux vides, emoji et heure de rafraîchissement
+- forfait de 1500 kcal pour les repas Resto et On est invités
+
+
 ## 1.8.0
 
 ### Nouveautés
