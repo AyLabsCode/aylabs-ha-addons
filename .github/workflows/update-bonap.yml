@@ -29,9 +29,10 @@ jobs:
             LATEST="$PAYLOAD_VERSION"
             echo "Version reçue du dispatch : $LATEST"
           else
-            RELEASE=$(curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/AymericLeFeyer/bonap/releases/latest)
-            LATEST=$(echo "$RELEASE" | jq -r '.tag_name')
-            echo "Version lue sur releases/latest : $LATEST"
+            # Pas releases/latest : les releases BFF (bff-vX) partagent le dépôt.
+            LATEST=$(gh release list -R AymericLeFeyer/bonap --exclude-drafts --exclude-pre-releases -L 50 --json tagName,createdAt \
+              --jq '[.[] | select(.tagName | test("^v[0-9]"))] | sort_by(.createdAt) | last | .tagName // ""')
+            echo "Dernière release Bonap (tag v*) : $LATEST"
           fi
           LATEST="${LATEST#v}"
           if ! [[ "$LATEST" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
