@@ -1,3 +1,11 @@
+## 1.8.2
+
+### Corrections
+
+- images des recettes au champ image vide, calories et emoji lisibles en e-ink
+- compléter les recettes dont la page ne donne pas les étapes
+
+
 ## 1.8.1
 
 ### Nouveautés
